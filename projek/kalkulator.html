@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalkulator Bangun Ruang</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-100 transition-colors duration-300 font-sans">
+
+  <!-- Header -->
+  <header class="bg-white dark:bg-gray-800 shadow-md sticky top-0 z-50">
+    <div class="container mx-auto flex justify-between items-center p-4">
+      <h1 class="text-xl font-bold">Kalkulator Bangun Ruang</h1>
+      <nav>
+      <a href="../index.html" class="text-blue-500 hover:underline">⬅ Kembali</a>
+    </nav>
+    </div>
+  </header>
+
+  <!-- Kalkulator Section -->
+  <section class="py-12 px-6">
+    <div class="container mx-auto max-w-xl bg-white dark:bg-gray-800 p-6 rounded-xl shadow">
+      <h2 class="text-2xl font-semibold mb-6 text-center">Hitung Bangun Ruang</h2>
+
+      <!-- Pilih Bangun -->
+      <label class="block mb-2">Pilih Bangun:</label>
+      <select id="bangun" class="w-full p-2 rounded border dark:bg-gray-700 mb-4">
+        <option value="kubus">Kubus</option>
+        <option value="balok">Balok</option>
+        <option value="bola">Bola</option>
+        <option value="tabung">Tabung</option>
+        <option value="kerucut">Kerucut</option>
+        <option value="limas">Limas Segiempat</option>
+      </select>
+
+      <!-- Input Dinamis -->
+      <div id="inputFields" class="space-y-4"></div>
+
+      <!-- Tombol -->
+      <div class="flex gap-4 mt-6">
+        <button onclick="hitung()" class="flex-1 bg-blue-500 text-white py-2 rounded hover:bg-blue-600">Hitung</button>
+        <button onclick="resetForm()" class="flex-1 bg-gray-400 text-white py-2 rounded hover:bg-gray-500">Reset</button>
+      </div>
+
+      <!-- Hasil -->
+      <div id="hasil" class="mt-6 p-4 bg-gray-50 dark:bg-gray-700 rounded hidden">
+        <h3 class="text-lg font-semibold mb-2">Hasil:</h3>
+        <p id="volume"></p>
+        <p id="luas"></p>
+        <button onclick="copyHasil()" class="mt-4 bg-green-500 text-white py-2 px-4 rounded hover:bg-green-600">Salin Hasil</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const inputFields = document.getElementById("inputFields");
+    const hasil = document.getElementById("hasil");
+    const volumeEl = document.getElementById("volume");
+    const luasEl = document.getElementById("luas");
+
+    // Tampilkan input sesuai bangun
+    document.getElementById("bangun").addEventListener("change", buatInput);
+    function buatInput() {
+      const bangun = document.getElementById("bangun").value;
+      let html = "";
+      if (bangun === "kubus") {
+        html = `<label>Sisi:</label><input id="sisi" type="number" class="w-full p-2 rounded border dark:bg-gray-700">`;
+      } else if (bangun === "balok") {
+        html = `
+          <label>Panjang:</label><input id="panjang" type="number" class="w-full p-2 rounded border dark:bg-gray-700">
+          <label>Lebar:</label><input id="lebar" type="number" class="w-full p-2 rounded border dark:bg-gray-700">
+          <label>Tinggi:</label><input id="tinggi" type="number" class="w-full p-2 rounded border dark:bg-gray-700">`;
+      } else if (bangun === "bola") {
+        html = `<label>Jari-jari:</label><input id="r" type="number" class="w-full p-2 rounded border dark:bg-gray-700">`;
+      } else if (bangun === "tabung") {
+        html = `
+          <label>Jari-jari:</label><input id="r" type="number" class="w-full p-2 rounded border dark:bg-gray-700">
+          <label>Tinggi:</label><input id="t" type="number" class="w-full p-2 rounded border dark:bg-gray-700">`;
+      } else if (bangun === "kerucut") {
+        html = `
+          <label>Jari-jari:</label><input id="r" type="number" class="w-full p-2 rounded border dark:bg-gray-700">
+          <label>Tinggi:</label><input id="t" type="number" class="w-full p-2 rounded border dark:bg-gray-700">`;
+      } else if (bangun === "limas") {
+        html = `
+          <label>Panjang alas:</label><input id="a" type="number" class="w-full p-2 rounded border dark:bg-gray-700">
+          <label>Lebar alas:</label><input id="b" type="number" class="w-full p-2 rounded border dark:bg-gray-700">
+          <label>Tinggi:</label><input id="t" type="number" class="w-full p-2 rounded border dark:bg-gray-700">`;
+      }
+      inputFields.innerHTML = html;
+    }
+    buatInput();
+
+    // Hitung
+    function hitung() {
+      const bangun = document.getElementById("bangun").value;
+      let volume = 0, luas = 0;
+      if (bangun === "kubus") {
+        const s = +document.getElementById("sisi").value;
+        volume = Math.pow(s, 3);
+        luas = 6 * Math.pow(s, 2);
+      } else if (bangun === "balok") {
+        const p = +document.getElementById("panjang").value;
+        const l = +document.getElementById("lebar").value;
+        const t = +document.getElementById("tinggi").value;
+        volume = p * l * t;
+        luas = 2 * (p*l + p*t + l*t);
+      } else if (bangun === "bola") {
+        const r = +document.getElementById("r").value;
+        volume = (4/3) * Math.PI * Math.pow(r, 3);
+        luas = 4 * Math.PI * Math.pow(r, 2);
+      } else if (bangun === "tabung") {
+        const r = +document.getElementById("r").value;
+        const t = +document.getElementById("t").value;
+        volume = Math.PI * Math.pow(r, 2) * t;
+        luas = 2 * Math.PI * r * (r + t);
+      } else if (bangun === "kerucut") {
+        const r = +document.getElementById("r").value;
+        const t = +document.getElementById("t").value;
+        const s = Math.sqrt(Math.pow(r, 2) + Math.pow(t, 2));
+        volume = (1/3) * Math.PI * Math.pow(r, 2) * t;
+        luas = Math.PI * r * (r + s);
+      } else if (bangun === "limas") {
+        const a = +document.getElementById("a").value;
+        const b = +document.getElementById("b").value;
+        const t = +document.getElementById("t").value;
+        volume = (1/3) * a * b * t;
+        const luasAlas = a * b;
+        const luasSisi = 2 * (a * Math.sqrt(Math.pow(b/2,2)+Math.pow(t,2))) +
+                         2 * (b * Math.sqrt(Math.pow(a/2,2)+Math.pow(t,2)));
+        luas = luasAlas + luasSisi;
+      }
+      volumeEl.textContent = `Volume: ${volume.toFixed(2)}`;
+      luasEl.textContent = `Luas Permukaan: ${luas.toFixed(2)}`;
+      hasil.classList.remove("hidden");
+    }
+
+    function resetForm() {
+      buatInput();
+      hasil.classList.add("hidden");
+    }
+
+    function copyHasil() {
+      navigator.clipboard.writeText(volumeEl.textContent + " | " + luasEl.textContent);
+      alert("Hasil disalin!");
+    }
+  </script>
+</body>
+</html>
