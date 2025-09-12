@@ -1,149 +1,234 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kalkulator Bangun Ruang</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kalkulator Bangun Datar</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-100 transition-colors duration-300 font-sans">
 
-  <!-- Header -->
   <header class="bg-white dark:bg-gray-800 shadow-md sticky top-0 z-50">
     <div class="container mx-auto flex justify-between items-center p-4">
-      <h1 class="text-xl font-bold">Kalkulator Bangun Ruang</h1>
+      <h1 class="text-xl font-bold">Kalkulator Bangun Datar</h1>
       <nav>
-      <a href="../index.html" class="text-blue-500 hover:underline">⬅ Kembali</a>
-    </nav>
+        <a href="../index.html" class="text-blue-500 hover:underline">⬅ Kembali</a>
+      </nav>
     </div>
   </header>
 
-  <!-- Kalkulator Section -->
   <section class="py-12 px-6">
     <div class="container mx-auto max-w-xl bg-white dark:bg-gray-800 p-6 rounded-xl shadow">
-      <h2 class="text-2xl font-semibold mb-6 text-center">Hitung Bangun Ruang</h2>
+      <h2 class="text-2xl font-semibold mb-6 text-center">Hitung Bangun Datar (Luas & Keliling)</h2>
 
-      <!-- Pilih Bangun -->
       <label class="block mb-2">Pilih Bangun:</label>
-      <select id="bangun" class="w-full p-2 rounded border dark:bg-gray-700 mb-4">
-        <option value="kubus">Kubus</option>
-        <option value="balok">Balok</option>
-        <option value="bola">Bola</option>
-        <option value="tabung">Tabung</option>
-        <option value="kerucut">Kerucut</option>
-        <option value="limas">Limas Segiempat</option>
+      <select id="shape" class="w-full p-2 rounded border dark:bg-gray-700 mb-4">
+        <option value="persegi">Persegi</option>
+        <option value="persegi_panjang">Persegi Panjang</option>
+        <option value="lingkaran">Lingkaran</option>
+        <option value="segitiga">Segitiga</option>
+        <option value="trapesium">Trapesium</option>
+        <option value="jajargenjang">Jajar Genjang</option>
       </select>
 
-      <!-- Input Dinamis -->
-      <div id="inputFields" class="space-y-4"></div>
+      <label class="block mb-2">Satuan (untuk tampilan):</label>
+      <select id="unit" class="w-full p-2 rounded border dark:bg-gray-700 mb-4">
+        <option value="cm">cm</option>
+        <option value="m">m</option>
+        <option value="mm">mm</option>
+      </select>
 
-      <!-- Tombol -->
+      <!-- Dynamic inputs -->
+      <div id="inputs" class="space-y-4"></div>
+
+      <!-- Actions -->
       <div class="flex gap-4 mt-6">
-        <button onclick="hitung()" class="flex-1 bg-blue-500 text-white py-2 rounded hover:bg-blue-600">Hitung</button>
-        <button onclick="resetForm()" class="flex-1 bg-gray-400 text-white py-2 rounded hover:bg-gray-500">Reset</button>
+        <button id="calcBtn" class="flex-1 bg-blue-500 text-white py-2 rounded hover:bg-blue-600">Hitung</button>
+        <button id="resetBtn" class="flex-1 bg-gray-400 text-white py-2 rounded hover:bg-gray-500">Reset</button>
+        <button id="copyBtn" class="flex-1 bg-emerald-600 text-white py-2 rounded hover:bg-emerald-700">Salin Hasil</button>
       </div>
 
-      <!-- Hasil -->
-      <div id="hasil" class="mt-6 p-4 bg-gray-50 dark:bg-gray-700 rounded hidden">
-        <h3 class="text-lg font-semibold mb-2">Hasil:</h3>
-        <p id="volume"></p>
-        <p id="luas"></p>
-        <button onclick="copyHasil()" class="mt-4 bg-green-500 text-white py-2 px-4 rounded hover:bg-green-600">Salin Hasil</button>
+      <!-- Output -->
+      <div id="output" class="mt-6 p-4 bg-gray-50 dark:bg-gray-700 rounded hidden">
+        <p id="msg" class="text-sm text-red-600 dark:text-red-300"></p>
+        <div id="resultArea" class="mt-2"></div>
       </div>
     </div>
   </section>
 
   <script>
-    const inputFields = document.getElementById("inputFields");
-    const hasil = document.getElementById("hasil");
-    const volumeEl = document.getElementById("volume");
-    const luasEl = document.getElementById("luas");
+    // templates for inputs per shape
+    const templates = {
+      persegi: [{id:'s', label:'Sisi (s)'}],
+      persegi_panjang: [{id:'p', label:'Panjang (p)'}, {id:'l', label:'Lebar (l)'}],
+      lingkaran: [{id:'r', label:'Jari-jari (r)'}],
+      segitiga: [
+        {id:'a', label:'Alas (a) — untuk luas'},
+        {id:'t', label:'Tinggi (t) — untuk luas'},
+        {id:'s1', label:'Sisi 1 (s1) — untuk keliling'},
+        {id:'s2', label:'Sisi 2 (s2) — untuk keliling'},
+        {id:'s3', label:'Sisi 3 (s3) — untuk keliling'}
+      ],
+      trapesium: [
+        {id:'a', label:'Sisi sejajar a'},
+        {id:'b', label:'Sisi sejajar b'},
+        {id:'t', label:'Tinggi (t) — untuk luas'},
+        {id:'c', label:'Sisi c'},
+        {id:'d', label:'Sisi d'}
+      ],
+      jajargenjang: [
+        {id:'a', label:'Alas (a)'},
+        {id:'t', label:'Tinggi (t) — untuk luas'},
+        {id:'s', label:'Sisi miring (s) — untuk keliling'}
+      ]
+    };
 
-    // Tampilkan input sesuai bangun
-    document.getElementById("bangun").addEventListener("change", buatInput);
-    function buatInput() {
-      const bangun = document.getElementById("bangun").value;
-      let html = "";
-      if (bangun === "kubus") {
-        html = `<label>Sisi:</label><input id="sisi" type="number" class="w-full p-2 rounded border dark:bg-gray-700">`;
-      } else if (bangun === "balok") {
-        html = `
-          <label>Panjang:</label><input id="panjang" type="number" class="w-full p-2 rounded border dark:bg-gray-700">
-          <label>Lebar:</label><input id="lebar" type="number" class="w-full p-2 rounded border dark:bg-gray-700">
-          <label>Tinggi:</label><input id="tinggi" type="number" class="w-full p-2 rounded border dark:bg-gray-700">`;
-      } else if (bangun === "bola") {
-        html = `<label>Jari-jari:</label><input id="r" type="number" class="w-full p-2 rounded border dark:bg-gray-700">`;
-      } else if (bangun === "tabung") {
-        html = `
-          <label>Jari-jari:</label><input id="r" type="number" class="w-full p-2 rounded border dark:bg-gray-700">
-          <label>Tinggi:</label><input id="t" type="number" class="w-full p-2 rounded border dark:bg-gray-700">`;
-      } else if (bangun === "kerucut") {
-        html = `
-          <label>Jari-jari:</label><input id="r" type="number" class="w-full p-2 rounded border dark:bg-gray-700">
-          <label>Tinggi:</label><input id="t" type="number" class="w-full p-2 rounded border dark:bg-gray-700">`;
-      } else if (bangun === "limas") {
-        html = `
-          <label>Panjang alas:</label><input id="a" type="number" class="w-full p-2 rounded border dark:bg-gray-700">
-          <label>Lebar alas:</label><input id="b" type="number" class="w-full p-2 rounded border dark:bg-gray-700">
-          <label>Tinggi:</label><input id="t" type="number" class="w-full p-2 rounded border dark:bg-gray-700">`;
+    const inputsEl = document.getElementById('inputs');
+    const shapeEl = document.getElementById('shape');
+    const unitEl = document.getElementById('unit');
+    const outputEl = document.getElementById('output');
+    const msgEl = document.getElementById('msg');
+    const resultArea = document.getElementById('resultArea');
+
+    function renderInputs(shape) {
+      inputsEl.innerHTML = templates[shape].map(input => `
+        <label class="flex flex-col gap-1">
+          <span class="text-sm">${input.label}</span>
+          <input type="number" id="${input.id}" min="0" step="any"
+                 class="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 p-2" placeholder="0" />
+        </label>
+      `).join('');
+    }
+
+    function toNum(id) {
+      const el = document.getElementById(id);
+      if (!el) return NaN;
+      const v = parseFloat(el.value);
+      return Number.isFinite(v) ? v : NaN;
+    }
+
+    function round2(x) {
+      return Math.round((x + Number.EPSILON) * 100) / 100;
+    }
+
+    function formatNum(x) {
+      return (Number.isFinite(x)) ? round2(x).toLocaleString('id-ID') : '-';
+    }
+
+    // initial render
+    renderInputs(shapeEl.value);
+
+    shapeEl.addEventListener('change', () => {
+      renderInputs(shapeEl.value);
+      outputEl.classList.add('hidden');
+      msgEl.textContent = '';
+      resultArea.innerHTML = '';
+    });
+
+    document.getElementById('calcBtn').addEventListener('click', () => {
+      msgEl.textContent = '';
+      resultArea.innerHTML = '';
+      const shape = shapeEl.value;
+      const unit = unitEl.value;
+      let area = NaN, perim = NaN;
+      try {
+        switch(shape) {
+          case 'persegi': {
+            const s = toNum('s');
+            if (!(s > 0)) throw 'Masukkan nilai sisi (s) yang valid (>0).';
+            area = s * s;
+            perim = 4 * s;
+            break;
+          }
+          case 'persegi_panjang': {
+            const p = toNum('p'), l = toNum('l');
+            if (!(p > 0 && l > 0)) throw 'P dan L harus > 0.';
+            area = p * l;
+            perim = 2 * (p + l);
+            break;
+          }
+          case 'lingkaran': {
+            const r = toNum('r');
+            if (!(r > 0)) throw 'Masukkan jari-jari (r) yang valid (>0).';
+            area = Math.PI * r * r;
+            perim = 2 * Math.PI * r;
+            break;
+          }
+          case 'segitiga': {
+            const a = toNum('a'), t = toNum('t');
+            const s1 = toNum('s1'), s2 = toNum('s2'), s3 = toNum('s3');
+            if (!(a > 0 && t > 0)) throw 'Alas (a) dan tinggi (t) harus > 0 untuk menghitung luas.';
+            if (!(s1 > 0 && s2 > 0 && s3 > 0)) throw 'Masukkan 3 sisi (s1,s2,s3) yang valid (>0) untuk keliling.';
+            area = 0.5 * a * t;
+            perim = s1 + s2 + s3;
+            break;
+          }
+          case 'trapesium': {
+            const a = toNum('a'), b = toNum('b'), t = toNum('t'), c = toNum('c'), d = toNum('d');
+            if (!(a > 0 && b > 0 && t > 0)) throw 'Sisi sejajar (a,b) dan tinggi (t) harus > 0 untuk luas.';
+            if (!(c > 0 && d > 0)) throw 'Sisi c dan d harus > 0 untuk keliling.';
+            area = ((a + b) / 2) * t;
+            perim = a + b + c + d;
+            break;
+          }
+          case 'jajargenjang': {
+            const a = toNum('a'), t = toNum('t'), s = toNum('s');
+            if (!(a > 0 && t > 0)) throw 'Alas (a) dan tinggi (t) harus > 0 untuk luas.';
+            if (!(s > 0)) throw 'Sisi miring (s) harus > 0 untuk keliling.';
+            area = a * t;
+            perim = 2 * (a + s);
+            break;
+          }
+          default:
+            throw 'Bangun tidak dikenali.';
+        }
+
+        // prepare output
+        outputEl.classList.remove('hidden');
+        const unitArea = `${unit}²`;
+        const unitLen = `${unit}`;
+
+        resultArea.innerHTML = `
+          <div class="space-y-2">
+            <div class="text-sm text-gray-600 dark:text-gray-300">Hasil (${shape.replace('_',' ')}):</div>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div class="rounded-lg bg-blue-50 dark:bg-blue-900/30 p-3">
+                <div class="text-xs text-gray-600 dark:text-gray-300">Luas</div>
+                <div class="text-2xl font-bold">${formatNum(area)} <span class="text-sm font-medium">${unitArea}</span></div>
+              </div>
+              <div class="rounded-lg bg-emerald-50 dark:bg-emerald-900/30 p-3">
+                <div class="text-xs text-gray-600 dark:text-gray-300">Keliling</div>
+                <div class="text-2xl font-bold">${formatNum(perim)} <span class="text-sm font-medium">${unitLen}</span></div>
+              </div>
+            </div>
+          </div>
+        `;
+      } catch(err) {
+        outputEl.classList.remove('hidden');
+        msgEl.textContent = typeof err === 'string' ? err : 'Terjadi kesalahan input.';
       }
-      inputFields.innerHTML = html;
-    }
-    buatInput();
+    });
 
-    // Hitung
-    function hitung() {
-      const bangun = document.getElementById("bangun").value;
-      let volume = 0, luas = 0;
-      if (bangun === "kubus") {
-        const s = +document.getElementById("sisi").value;
-        volume = Math.pow(s, 3);
-        luas = 6 * Math.pow(s, 2);
-      } else if (bangun === "balok") {
-        const p = +document.getElementById("panjang").value;
-        const l = +document.getElementById("lebar").value;
-        const t = +document.getElementById("tinggi").value;
-        volume = p * l * t;
-        luas = 2 * (p*l + p*t + l*t);
-      } else if (bangun === "bola") {
-        const r = +document.getElementById("r").value;
-        volume = (4/3) * Math.PI * Math.pow(r, 3);
-        luas = 4 * Math.PI * Math.pow(r, 2);
-      } else if (bangun === "tabung") {
-        const r = +document.getElementById("r").value;
-        const t = +document.getElementById("t").value;
-        volume = Math.PI * Math.pow(r, 2) * t;
-        luas = 2 * Math.PI * r * (r + t);
-      } else if (bangun === "kerucut") {
-        const r = +document.getElementById("r").value;
-        const t = +document.getElementById("t").value;
-        const s = Math.sqrt(Math.pow(r, 2) + Math.pow(t, 2));
-        volume = (1/3) * Math.PI * Math.pow(r, 2) * t;
-        luas = Math.PI * r * (r + s);
-      } else if (bangun === "limas") {
-        const a = +document.getElementById("a").value;
-        const b = +document.getElementById("b").value;
-        const t = +document.getElementById("t").value;
-        volume = (1/3) * a * b * t;
-        const luasAlas = a * b;
-        const luasSisi = 2 * (a * Math.sqrt(Math.pow(b/2,2)+Math.pow(t,2))) +
-                         2 * (b * Math.sqrt(Math.pow(a/2,2)+Math.pow(t,2)));
-        luas = luasAlas + luasSisi;
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      renderInputs(shapeEl.value);
+      outputEl.classList.add('hidden');
+      msgEl.textContent = '';
+      resultArea.innerHTML = '';
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', () => {
+      const text = resultArea.textContent?.trim();
+      if (!text) return alert('Tidak ada hasil untuk disalin.');
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => {
+          const old = document.getElementById('copyBtn').textContent;
+          document.getElementById('copyBtn').textContent = 'Disalin!';
+          setTimeout(() => document.getElementById('copyBtn').textContent = old, 1200);
+        });
+      } else {
+        alert('Clipboard tidak didukung di browser ini.');
       }
-      volumeEl.textContent = `Volume: ${volume.toFixed(2)}`;
-      luasEl.textContent = `Luas Permukaan: ${luas.toFixed(2)}`;
-      hasil.classList.remove("hidden");
-    }
-
-    function resetForm() {
-      buatInput();
-      hasil.classList.add("hidden");
-    }
-
-    function copyHasil() {
-      navigator.clipboard.writeText(volumeEl.textContent + " | " + luasEl.textContent);
-      alert("Hasil disalin!");
-    }
+    });
   </script>
 </body>
 </html>
